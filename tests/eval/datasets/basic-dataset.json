@@ -1,0 +1,39 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "routing_greeting",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Hello, I am a new employee here. What can this agent help me with?"}]
+      }
+    },
+    {
+      "eval_case_id": "inventory_check_keyboards",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "How many keyboards do we currently have in stock?"}]
+      }
+    },
+    {
+      "eval_case_id": "request_new_laptop",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "I'd like to submit a request for a new laptop. My current one is outdated and slow."}]
+      }
+    },
+    {
+      "eval_case_id": "request_out_of_stock_mouse",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Can I request a new mouse?"}]
+      }
+    },
+    {
+      "eval_case_id": "troubleshoot_flickering_monitor",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "My monitor keeps flickering. What should I do?"}]
+      }
+    }
+  ]
+}

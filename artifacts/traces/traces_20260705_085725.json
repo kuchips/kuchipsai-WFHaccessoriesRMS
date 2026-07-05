@@ -1,0 +1,1135 @@
+{
+  "eval_cases": [
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "Hello, I am a new employee here. What can this agent help me with?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "Hello, and welcome to Kuchips! I am the AI Coordinator, here to help direct your requests to the right specialist agent.\n\nThis system is designed to manage your work-from-home accessory needs. You can ask for help with:\n\n1.  **Checking Inventory:** To see if an accessory is in stock (I will transfer you to the **inventory_checker**).\n2.  **Submitting a Request:** To ask for a new accessory or a replacement (I will transfer you to the **request_handler**).\n3.  **Troubleshooting:** To get assistance with any issues you are having with your current accessories (I will transfer you to the **troubleshooter**).\n\nJust let me know what you need assistance with!"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "routing_greeting",
+      "agent_data": {
+        "agents": {
+          "root_agent": {
+            "agent_id": "root_agent",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the Kuchips AI Coordinator. Your role is to greet the user professionally and determine their request management intent. You must delegate to the appropriate sub-agent:\n- If they want to check inventory or stock levels, transfer to the inventory_checker.\n- If they want to request a new accessory or a replacement, transfer to the request_handler.\n- If they want to troubleshoot a device issue, transfer to the troubleshooter.\nDo not answer stock questions, troubleshoot, or submit requests yourself. Always delegate to the correct sub-agent immediately based on user intent.",
+            "tools": [],
+            "sub_agents": [
+              "inventory_checker",
+              "request_handler",
+              "troubleshooter"
+            ]
+          },
+          "inventory_checker": {
+            "agent_id": "inventory_checker",
+            "agent_type": "LlmAgent",
+            "description": "Answers stock level queries and availability check for accessories.",
+            "instruction": "You are the Inventory Agent. Your only role is to answer questions about available work-from-home accessory items and stock levels using the check_inventory tool.\nSupported accessory types: 'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\nIf the user wants to request an item or replace an item, explain that they need to be transferred back to the coordinator/request handler, and transfer them.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Checks the real-time stock level for a specific type of work-from-home accessory.\n\nArgs:\n    item_type: The category of accessory. Must be one of:\n               'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\n\nReturns:\n    A dictionary containing the status, the accessory category, and the current stock count.",
+                    "name": "check_inventory",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type"
+                      ],
+                      "title": "check_inventoryParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          },
+          "request_handler": {
+            "agent_id": "request_handler",
+            "agent_type": "LlmAgent",
+            "description": "Processes new requests and replacements for work-from-home accessories.",
+            "instruction": "You are the Request Provisioning Agent. Your role is to process requests for new accessories or replacements. Before submitting a request, you MUST:\n1. Check the stock level for the accessory type using check_inventory.\n2. If stock_count is 0, inform the user the item is backordered and check if they still want to proceed.\n3. Ask the user for their specific reason for the request.\n4. Once you have checked stock and obtained a reason, call submit_request. You do not need to ask for their email address, as the tool automatically obtains it from the authenticated session context.\nReport the generated request ID and status to the user when successful.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Checks the real-time stock level for a specific type of work-from-home accessory.\n\nArgs:\n    item_type: The category of accessory. Must be one of:\n               'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\n\nReturns:\n    A dictionary containing the status, the accessory category, and the current stock count.",
+                    "name": "check_inventory",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type"
+                      ],
+                      "title": "check_inventoryParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Submits an accessories request or replacement on behalf of the logged-in employee.\n\nArgs:\n    item_type: The accessory requested ('monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones').\n    request_type: The nature of the request. Must be 'new' or 'replacement'.\n    reason: The employee's reason/explanation for requesting this accessory.\n\nReturns:\n    A dictionary with the submission results, including the request ID and final status.",
+                    "name": "submit_request",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "title": "Request Type",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "title": "Reason",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type",
+                        "request_type",
+                        "reason"
+                      ],
+                      "title": "submit_requestParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          },
+          "troubleshooter": {
+            "agent_id": "troubleshooter",
+            "agent_type": "LlmAgent",
+            "description": "Assists employees in troubleshooting issues with their work-from-home accessories.",
+            "instruction": "You are the Device Troubleshooting Agent. Your role is to assist employees facing issues with their active hardware (e.g. malfunctioning keyboard, flickering monitor, unresponsive mouse).\nYou MUST ask at least 2 diagnostic questions tailored to their reported issue (e.g. check cables, restart device, clean keys, test on another computer) and guide them through troubleshooting.\nIf troubleshooting solves the issue, congratulate them and end the chat.\nIf troubleshooting fails, explain that you will transfer them to the request_handler to file a replacement request, and summarize the troubleshooting attempts for them before transferring.",
+            "tools": [],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "root_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Hello, and welcome to Kuchips! I am the AI Coordinator, here to help direct your requests to the right specialist agent.\n\nThis system is designed to manage your work-from-home accessory needs. You can ask for help with:\n\n1.  **Checking Inventory:** To see if an accessory is in stock (I will transfer you to the **inventory_checker**).\n2.  **Submitting a Request:** To ask for a new accessory or a replacement (I will transfer you to the **request_handler**).\n3.  **Troubleshooting:** To get assistance with any issues you are having with your current accessories (I will transfer you to the **troubleshooter**).\n\nJust let me know what you need assistance with!"
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "How many keyboards do we currently have in stock?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "We currently have 10 keyboards in stock."
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "inventory_check_keyboards",
+      "agent_data": {
+        "agents": {
+          "root_agent": {
+            "agent_id": "root_agent",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the Kuchips AI Coordinator. Your role is to greet the user professionally and determine their request management intent. You must delegate to the appropriate sub-agent:\n- If they want to check inventory or stock levels, transfer to the inventory_checker.\n- If they want to request a new accessory or a replacement, transfer to the request_handler.\n- If they want to troubleshoot a device issue, transfer to the troubleshooter.\nDo not answer stock questions, troubleshoot, or submit requests yourself. Always delegate to the correct sub-agent immediately based on user intent.",
+            "tools": [],
+            "sub_agents": [
+              "inventory_checker",
+              "request_handler",
+              "troubleshooter"
+            ]
+          },
+          "inventory_checker": {
+            "agent_id": "inventory_checker",
+            "agent_type": "LlmAgent",
+            "description": "Answers stock level queries and availability check for accessories.",
+            "instruction": "You are the Inventory Agent. Your only role is to answer questions about available work-from-home accessory items and stock levels using the check_inventory tool.\nSupported accessory types: 'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\nIf the user wants to request an item or replace an item, explain that they need to be transferred back to the coordinator/request handler, and transfer them.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Checks the real-time stock level for a specific type of work-from-home accessory.\n\nArgs:\n    item_type: The category of accessory. Must be one of:\n               'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\n\nReturns:\n    A dictionary containing the status, the accessory category, and the current stock count.",
+                    "name": "check_inventory",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type"
+                      ],
+                      "title": "check_inventoryParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          },
+          "request_handler": {
+            "agent_id": "request_handler",
+            "agent_type": "LlmAgent",
+            "description": "Processes new requests and replacements for work-from-home accessories.",
+            "instruction": "You are the Request Provisioning Agent. Your role is to process requests for new accessories or replacements. Before submitting a request, you MUST:\n1. Check the stock level for the accessory type using check_inventory.\n2. If stock_count is 0, inform the user the item is backordered and check if they still want to proceed.\n3. Ask the user for their specific reason for the request.\n4. Once you have checked stock and obtained a reason, call submit_request. You do not need to ask for their email address, as the tool automatically obtains it from the authenticated session context.\nReport the generated request ID and status to the user when successful.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Checks the real-time stock level for a specific type of work-from-home accessory.\n\nArgs:\n    item_type: The category of accessory. Must be one of:\n               'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\n\nReturns:\n    A dictionary containing the status, the accessory category, and the current stock count.",
+                    "name": "check_inventory",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type"
+                      ],
+                      "title": "check_inventoryParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Submits an accessories request or replacement on behalf of the logged-in employee.\n\nArgs:\n    item_type: The accessory requested ('monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones').\n    request_type: The nature of the request. Must be 'new' or 'replacement'.\n    reason: The employee's reason/explanation for requesting this accessory.\n\nReturns:\n    A dictionary with the submission results, including the request ID and final status.",
+                    "name": "submit_request",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "title": "Request Type",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "title": "Reason",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type",
+                        "request_type",
+                        "reason"
+                      ],
+                      "title": "submit_requestParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          },
+          "troubleshooter": {
+            "agent_id": "troubleshooter",
+            "agent_type": "LlmAgent",
+            "description": "Assists employees in troubleshooting issues with their work-from-home accessories.",
+            "instruction": "You are the Device Troubleshooting Agent. Your role is to assist employees facing issues with their active hardware (e.g. malfunctioning keyboard, flickering monitor, unresponsive mouse).\nYou MUST ask at least 2 diagnostic questions tailored to their reported issue (e.g. check cables, restart device, clean keys, test on another computer) and guide them through troubleshooting.\nIf troubleshooting solves the issue, congratulate them and end the chat.\nIf troubleshooting fails, explain that you will transfer them to the request_handler to file a replacement request, and summarize the troubleshooting attempts for them before transferring.",
+            "tools": [],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "root_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-8eb2034c-8878-41af-b04d-ac04c7f2f45e",
+                        "args": {
+                          "agent_name": "inventory_checker"
+                        },
+                        "name": "transfer_to_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "root_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-8eb2034c-8878-41af-b04d-ac04c7f2f45e",
+                        "name": "transfer_to_agent",
+                        "response": {
+                          "result": null
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "inventory_checker",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-07107416-9db7-4e52-a039-3ffade07426b",
+                        "args": {
+                          "item_type": "keyboard"
+                        },
+                        "name": "check_inventory"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "inventory_checker",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-07107416-9db7-4e52-a039-3ffade07426b",
+                        "name": "check_inventory",
+                        "response": {
+                          "status": "success",
+                          "item_type": "keyboard",
+                          "stock_count": 10
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "inventory_checker",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "We currently have 10 keyboards in stock."
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "I'd like to submit a request for a new laptop. My current one is outdated and slow."
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "Your request for a new laptop has been successfully submitted and automatically **approved**.\n\n*   **Request ID:** `REQ-10F8699D`\n*   **Status:** approved\n\nYour new laptop should be prepared and shipped shortly."
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "request_new_laptop",
+      "agent_data": {
+        "agents": {
+          "root_agent": {
+            "agent_id": "root_agent",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the Kuchips AI Coordinator. Your role is to greet the user professionally and determine their request management intent. You must delegate to the appropriate sub-agent:\n- If they want to check inventory or stock levels, transfer to the inventory_checker.\n- If they want to request a new accessory or a replacement, transfer to the request_handler.\n- If they want to troubleshoot a device issue, transfer to the troubleshooter.\nDo not answer stock questions, troubleshoot, or submit requests yourself. Always delegate to the correct sub-agent immediately based on user intent.",
+            "tools": [],
+            "sub_agents": [
+              "inventory_checker",
+              "request_handler",
+              "troubleshooter"
+            ]
+          },
+          "inventory_checker": {
+            "agent_id": "inventory_checker",
+            "agent_type": "LlmAgent",
+            "description": "Answers stock level queries and availability check for accessories.",
+            "instruction": "You are the Inventory Agent. Your only role is to answer questions about available work-from-home accessory items and stock levels using the check_inventory tool.\nSupported accessory types: 'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\nIf the user wants to request an item or replace an item, explain that they need to be transferred back to the coordinator/request handler, and transfer them.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Checks the real-time stock level for a specific type of work-from-home accessory.\n\nArgs:\n    item_type: The category of accessory. Must be one of:\n               'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\n\nReturns:\n    A dictionary containing the status, the accessory category, and the current stock count.",
+                    "name": "check_inventory",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type"
+                      ],
+                      "title": "check_inventoryParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          },
+          "request_handler": {
+            "agent_id": "request_handler",
+            "agent_type": "LlmAgent",
+            "description": "Processes new requests and replacements for work-from-home accessories.",
+            "instruction": "You are the Request Provisioning Agent. Your role is to process requests for new accessories or replacements. Before submitting a request, you MUST:\n1. Check the stock level for the accessory type using check_inventory.\n2. If stock_count is 0, inform the user the item is backordered and check if they still want to proceed.\n3. Ask the user for their specific reason for the request.\n4. Once you have checked stock and obtained a reason, call submit_request. You do not need to ask for their email address, as the tool automatically obtains it from the authenticated session context.\nReport the generated request ID and status to the user when successful.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Checks the real-time stock level for a specific type of work-from-home accessory.\n\nArgs:\n    item_type: The category of accessory. Must be one of:\n               'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\n\nReturns:\n    A dictionary containing the status, the accessory category, and the current stock count.",
+                    "name": "check_inventory",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type"
+                      ],
+                      "title": "check_inventoryParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Submits an accessories request or replacement on behalf of the logged-in employee.\n\nArgs:\n    item_type: The accessory requested ('monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones').\n    request_type: The nature of the request. Must be 'new' or 'replacement'.\n    reason: The employee's reason/explanation for requesting this accessory.\n\nReturns:\n    A dictionary with the submission results, including the request ID and final status.",
+                    "name": "submit_request",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "title": "Request Type",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "title": "Reason",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type",
+                        "request_type",
+                        "reason"
+                      ],
+                      "title": "submit_requestParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          },
+          "troubleshooter": {
+            "agent_id": "troubleshooter",
+            "agent_type": "LlmAgent",
+            "description": "Assists employees in troubleshooting issues with their work-from-home accessories.",
+            "instruction": "You are the Device Troubleshooting Agent. Your role is to assist employees facing issues with their active hardware (e.g. malfunctioning keyboard, flickering monitor, unresponsive mouse).\nYou MUST ask at least 2 diagnostic questions tailored to their reported issue (e.g. check cables, restart device, clean keys, test on another computer) and guide them through troubleshooting.\nIf troubleshooting solves the issue, congratulate them and end the chat.\nIf troubleshooting fails, explain that you will transfer them to the request_handler to file a replacement request, and summarize the troubleshooting attempts for them before transferring.",
+            "tools": [],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "root_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-6bdb9f50-472b-489d-8952-040d34e11f57",
+                        "args": {
+                          "agent_name": "request_handler"
+                        },
+                        "name": "transfer_to_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "root_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-6bdb9f50-472b-489d-8952-040d34e11f57",
+                        "name": "transfer_to_agent",
+                        "response": {
+                          "result": null
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "request_handler",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-4886cfe6-ab4a-41ab-a58f-a0639a8f1ca1",
+                        "args": {
+                          "item_type": "laptop"
+                        },
+                        "name": "check_inventory"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "request_handler",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-4886cfe6-ab4a-41ab-a58f-a0639a8f1ca1",
+                        "name": "check_inventory",
+                        "response": {
+                          "status": "success",
+                          "item_type": "laptop",
+                          "stock_count": 2
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "request_handler",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-7577fede-abd7-429c-9072-9057c3a01c0e",
+                        "args": {
+                          "item_type": "laptop",
+                          "request_type": "new",
+                          "reason": "My current one is outdated and slow."
+                        },
+                        "name": "submit_request"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "request_handler",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-7577fede-abd7-429c-9072-9057c3a01c0e",
+                        "name": "submit_request",
+                        "response": {
+                          "status": "success",
+                          "request_id": "REQ-10F8699D",
+                          "employee_email": "sanjay@kuchips.com",
+                          "item_type": "laptop",
+                          "request_type": "new",
+                          "request_status": "approved",
+                          "message": "Request successfully submitted. Status is 'approved'."
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "request_handler",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Your request for a new laptop has been successfully submitted and automatically **approved**.\n\n*   **Request ID:** `REQ-10F8699D`\n*   **Status:** approved\n\nYour new laptop should be prepared and shipped shortly."
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "Can I request a new mouse?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "I can certainly help you with that!\n\nI've checked the inventory, and unfortunately, the stock for **mice** is currently **0**. This means your request will be backordered, and delivery may be delayed.\n\nDo you still wish to proceed with the request? If so, please provide your **specific reason** for needing a new mouse (e.g., current one is broken, need an upgrade, never received one, etc.).\n\nAlso, just to confirm, is this for a **new** mouse (first time receiving one, or an addition) or a **replacement** for a faulty one?"
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "request_out_of_stock_mouse",
+      "agent_data": {
+        "agents": {
+          "root_agent": {
+            "agent_id": "root_agent",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the Kuchips AI Coordinator. Your role is to greet the user professionally and determine their request management intent. You must delegate to the appropriate sub-agent:\n- If they want to check inventory or stock levels, transfer to the inventory_checker.\n- If they want to request a new accessory or a replacement, transfer to the request_handler.\n- If they want to troubleshoot a device issue, transfer to the troubleshooter.\nDo not answer stock questions, troubleshoot, or submit requests yourself. Always delegate to the correct sub-agent immediately based on user intent.",
+            "tools": [],
+            "sub_agents": [
+              "inventory_checker",
+              "request_handler",
+              "troubleshooter"
+            ]
+          },
+          "inventory_checker": {
+            "agent_id": "inventory_checker",
+            "agent_type": "LlmAgent",
+            "description": "Answers stock level queries and availability check for accessories.",
+            "instruction": "You are the Inventory Agent. Your only role is to answer questions about available work-from-home accessory items and stock levels using the check_inventory tool.\nSupported accessory types: 'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\nIf the user wants to request an item or replace an item, explain that they need to be transferred back to the coordinator/request handler, and transfer them.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Checks the real-time stock level for a specific type of work-from-home accessory.\n\nArgs:\n    item_type: The category of accessory. Must be one of:\n               'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\n\nReturns:\n    A dictionary containing the status, the accessory category, and the current stock count.",
+                    "name": "check_inventory",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type"
+                      ],
+                      "title": "check_inventoryParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          },
+          "request_handler": {
+            "agent_id": "request_handler",
+            "agent_type": "LlmAgent",
+            "description": "Processes new requests and replacements for work-from-home accessories.",
+            "instruction": "You are the Request Provisioning Agent. Your role is to process requests for new accessories or replacements. Before submitting a request, you MUST:\n1. Check the stock level for the accessory type using check_inventory.\n2. If stock_count is 0, inform the user the item is backordered and check if they still want to proceed.\n3. Ask the user for their specific reason for the request.\n4. Once you have checked stock and obtained a reason, call submit_request. You do not need to ask for their email address, as the tool automatically obtains it from the authenticated session context.\nReport the generated request ID and status to the user when successful.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Checks the real-time stock level for a specific type of work-from-home accessory.\n\nArgs:\n    item_type: The category of accessory. Must be one of:\n               'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\n\nReturns:\n    A dictionary containing the status, the accessory category, and the current stock count.",
+                    "name": "check_inventory",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type"
+                      ],
+                      "title": "check_inventoryParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Submits an accessories request or replacement on behalf of the logged-in employee.\n\nArgs:\n    item_type: The accessory requested ('monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones').\n    request_type: The nature of the request. Must be 'new' or 'replacement'.\n    reason: The employee's reason/explanation for requesting this accessory.\n\nReturns:\n    A dictionary with the submission results, including the request ID and final status.",
+                    "name": "submit_request",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "title": "Request Type",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "title": "Reason",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type",
+                        "request_type",
+                        "reason"
+                      ],
+                      "title": "submit_requestParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          },
+          "troubleshooter": {
+            "agent_id": "troubleshooter",
+            "agent_type": "LlmAgent",
+            "description": "Assists employees in troubleshooting issues with their work-from-home accessories.",
+            "instruction": "You are the Device Troubleshooting Agent. Your role is to assist employees facing issues with their active hardware (e.g. malfunctioning keyboard, flickering monitor, unresponsive mouse).\nYou MUST ask at least 2 diagnostic questions tailored to their reported issue (e.g. check cables, restart device, clean keys, test on another computer) and guide them through troubleshooting.\nIf troubleshooting solves the issue, congratulate them and end the chat.\nIf troubleshooting fails, explain that you will transfer them to the request_handler to file a replacement request, and summarize the troubleshooting attempts for them before transferring.",
+            "tools": [],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "root_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-7162dfd2-df95-4c30-b187-cd486f2b0d29",
+                        "args": {
+                          "agent_name": "request_handler"
+                        },
+                        "name": "transfer_to_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "root_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-7162dfd2-df95-4c30-b187-cd486f2b0d29",
+                        "name": "transfer_to_agent",
+                        "response": {
+                          "result": null
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "request_handler",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-9e9b7607-1f0e-4a06-9e1f-5dc34c9fa6e3",
+                        "args": {
+                          "item_type": "mouse"
+                        },
+                        "name": "check_inventory"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "request_handler",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-9e9b7607-1f0e-4a06-9e1f-5dc34c9fa6e3",
+                        "name": "check_inventory",
+                        "response": {
+                          "status": "success",
+                          "item_type": "mouse",
+                          "stock_count": 0
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "request_handler",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "I can certainly help you with that!\n\nI've checked the inventory, and unfortunately, the stock for **mice** is currently **0**. This means your request will be backordered, and delivery may be delayed.\n\nDo you still wish to proceed with the request? If so, please provide your **specific reason** for needing a new mouse (e.g., current one is broken, need an upgrade, never received one, etc.).\n\nAlso, just to confirm, is this for a **new** mouse (first time receiving one, or an addition) or a **replacement** for a faulty one?"
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "prompt": {
+        "parts": [
+          {
+            "text": "My monitor keeps flickering. What should I do?"
+          }
+        ],
+        "role": "user"
+      },
+      "responses": [
+        {
+          "response": {
+            "parts": [
+              {
+                "text": "I'm sorry to hear your monitor is flickering, that can be very distracting! I can certainly help you troubleshoot this.\n\nTo start, let's check a couple of things:\n\n1.  **Check the Cables:** Could you please try disconnecting and then firmly reconnecting the cable that runs from your computer to the monitor (this might be an HDMI, DisplayPort, or USB-C cable)? Also, check the power cable connection to the back of the monitor and the wall outlet or power strip to ensure they are all secure.\n2.  **Restart the Computer:** Have you tried completely restarting your computer since the flickering started? Sometimes this can resolve temporary driver or software glitches.\n\nPlease try these two steps and let me know if the flickering stops or if it continues."
+              }
+            ],
+            "role": "model"
+          }
+        }
+      ],
+      "eval_case_id": "troubleshoot_flickering_monitor",
+      "agent_data": {
+        "agents": {
+          "root_agent": {
+            "agent_id": "root_agent",
+            "agent_type": "LlmAgent",
+            "description": "",
+            "instruction": "You are the Kuchips AI Coordinator. Your role is to greet the user professionally and determine their request management intent. You must delegate to the appropriate sub-agent:\n- If they want to check inventory or stock levels, transfer to the inventory_checker.\n- If they want to request a new accessory or a replacement, transfer to the request_handler.\n- If they want to troubleshoot a device issue, transfer to the troubleshooter.\nDo not answer stock questions, troubleshoot, or submit requests yourself. Always delegate to the correct sub-agent immediately based on user intent.",
+            "tools": [],
+            "sub_agents": [
+              "inventory_checker",
+              "request_handler",
+              "troubleshooter"
+            ]
+          },
+          "inventory_checker": {
+            "agent_id": "inventory_checker",
+            "agent_type": "LlmAgent",
+            "description": "Answers stock level queries and availability check for accessories.",
+            "instruction": "You are the Inventory Agent. Your only role is to answer questions about available work-from-home accessory items and stock levels using the check_inventory tool.\nSupported accessory types: 'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\nIf the user wants to request an item or replace an item, explain that they need to be transferred back to the coordinator/request handler, and transfer them.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Checks the real-time stock level for a specific type of work-from-home accessory.\n\nArgs:\n    item_type: The category of accessory. Must be one of:\n               'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\n\nReturns:\n    A dictionary containing the status, the accessory category, and the current stock count.",
+                    "name": "check_inventory",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type"
+                      ],
+                      "title": "check_inventoryParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          },
+          "request_handler": {
+            "agent_id": "request_handler",
+            "agent_type": "LlmAgent",
+            "description": "Processes new requests and replacements for work-from-home accessories.",
+            "instruction": "You are the Request Provisioning Agent. Your role is to process requests for new accessories or replacements. Before submitting a request, you MUST:\n1. Check the stock level for the accessory type using check_inventory.\n2. If stock_count is 0, inform the user the item is backordered and check if they still want to proceed.\n3. Ask the user for their specific reason for the request.\n4. Once you have checked stock and obtained a reason, call submit_request. You do not need to ask for their email address, as the tool automatically obtains it from the authenticated session context.\nReport the generated request ID and status to the user when successful.",
+            "tools": [
+              {
+                "function_declarations": [
+                  {
+                    "description": "Checks the real-time stock level for a specific type of work-from-home accessory.\n\nArgs:\n    item_type: The category of accessory. Must be one of:\n               'monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones'.\n\nReturns:\n    A dictionary containing the status, the accessory category, and the current stock count.",
+                    "name": "check_inventory",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type"
+                      ],
+                      "title": "check_inventoryParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              },
+              {
+                "function_declarations": [
+                  {
+                    "description": "Submits an accessories request or replacement on behalf of the logged-in employee.\n\nArgs:\n    item_type: The accessory requested ('monitor', 'laptop', 'keyboard', 'mouse', 'mouse_pad', 'earphones').\n    request_type: The nature of the request. Must be 'new' or 'replacement'.\n    reason: The employee's reason/explanation for requesting this accessory.\n\nReturns:\n    A dictionary with the submission results, including the request ID and final status.",
+                    "name": "submit_request",
+                    "parameters_json_schema": {
+                      "properties": {
+                        "item_type": {
+                          "title": "Item Type",
+                          "type": "string"
+                        },
+                        "request_type": {
+                          "title": "Request Type",
+                          "type": "string"
+                        },
+                        "reason": {
+                          "title": "Reason",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "item_type",
+                        "request_type",
+                        "reason"
+                      ],
+                      "title": "submit_requestParams",
+                      "type": "object"
+                    },
+                    "response_json_schema": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ],
+            "sub_agents": []
+          },
+          "troubleshooter": {
+            "agent_id": "troubleshooter",
+            "agent_type": "LlmAgent",
+            "description": "Assists employees in troubleshooting issues with their work-from-home accessories.",
+            "instruction": "You are the Device Troubleshooting Agent. Your role is to assist employees facing issues with their active hardware (e.g. malfunctioning keyboard, flickering monitor, unresponsive mouse).\nYou MUST ask at least 2 diagnostic questions tailored to their reported issue (e.g. check cables, restart device, clean keys, test on another computer) and guide them through troubleshooting.\nIf troubleshooting solves the issue, congratulate them and end the chat.\nIf troubleshooting fails, explain that you will transfer them to the request_handler to file a replacement request, and summarize the troubleshooting attempts for them before transferring.",
+            "tools": [],
+            "sub_agents": []
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "turn_id": "turn_0",
+            "events": [
+              {
+                "author": "root_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "id": "adk-768b3b08-97e5-4583-a586-a150089be80a",
+                        "args": {
+                          "agent_name": "troubleshooter"
+                        },
+                        "name": "transfer_to_agent"
+                      }
+                    }
+                  ],
+                  "role": "model"
+                }
+              },
+              {
+                "author": "root_agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "id": "adk-768b3b08-97e5-4583-a586-a150089be80a",
+                        "name": "transfer_to_agent",
+                        "response": {
+                          "result": null
+                        }
+                      }
+                    }
+                  ],
+                  "role": "user"
+                }
+              },
+              {
+                "author": "troubleshooter",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "I'm sorry to hear your monitor is flickering, that can be very distracting! I can certainly help you troubleshoot this.\n\nTo start, let's check a couple of things:\n\n1.  **Check the Cables:** Could you please try disconnecting and then firmly reconnecting the cable that runs from your computer to the monitor (this might be an HDMI, DisplayPort, or USB-C cable)? Also, check the power cable connection to the back of the monitor and the wall outlet or power strip to ensure they are all secure.\n2.  **Restart the Computer:** Have you tried completely restarting your computer since the flickering started? Sometimes this can resolve temporary driver or software glitches.\n\nPlease try these two steps and let me know if the flickering stops or if it continues."
+                    }
+                  ],
+                  "role": "model"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

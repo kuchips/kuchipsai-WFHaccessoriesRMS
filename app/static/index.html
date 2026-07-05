@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuchips AI - Accessories Request Management System</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-microchip"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>Kuchips AI</h1>
+                    <span>Staff Accessories Hub</span>
+                </div>
+            </div>
+
+            <!-- Profile Selector Card (Simulating authentication mapping) -->
+            <div class="profile-card">
+                <div class="section-title">
+                    <i class="fa-solid fa-shield-halved"></i> Simulation Identity (IAM)
+                </div>
+                <div class="dropdown-wrapper">
+                    <label for="employee-select">Authenticated User:</label>
+                    <select id="employee-select">
+                        <!-- Populated via API -->
+                    </select>
+                </div>
+                <div class="user-badge" id="current-user-badge">
+                    <div class="user-avatar">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div class="user-meta">
+                        <h4 id="user-name-display">Loading...</h4>
+                        <p id="user-dept-display">Department</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Inventory Catalog Card -->
+            <div class="inventory-card">
+                <div class="section-title">
+                    <i class="fa-solid fa-warehouse"></i> Inventory Stock Status
+                </div>
+                <div class="inventory-list" id="inventory-list-container">
+                    <!-- Populated dynamically via API -->
+                    <div class="loading-placeholder">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i> Fetching stock data...
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Dashboard Content -->
+        <main class="dashboard-main">
+            <!-- Header bar -->
+            <header class="dashboard-header">
+                <div class="header-welcome">
+                    <h2>WFH Accessories Provisioning</h2>
+                    <p>Track your hardware requests and troubleshoot issues in real time.</p>
+                </div>
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-label">Agent Engine: Online</span>
+                </div>
+            </header>
+
+            <!-- Requests Table & Overview Section -->
+            <section class="requests-section">
+                <div class="table-header">
+                    <h3><i class="fa-solid fa-list-check"></i> Provisioning History</h3>
+                    <button class="btn btn-secondary" id="refresh-requests-btn">
+                        <i class="fa-solid fa-rotate"></i> Refresh History
+                    </button>
+                </div>
+                <div class="requests-table-container">
+                    <table id="requests-table">
+                        <thead>
+                            <tr>
+                                <th>Request ID</th>
+                                <th>Accessory</th>
+                                <th>Type</th>
+                                <th>Status</th>
+                                <th>Reason</th>
+                                <th>Submitted On</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requests-table-body">
+                            <!-- Populated dynamically -->
+                            <tr>
+                                <td colspan="6" class="empty-state">
+                                    <i class="fa-solid fa-inbox"></i>
+                                    <p>Select a user to display provisioning requests.</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <!-- Floating Chat Drawer -->
+        <div class="chat-drawer" id="chat-drawer">
+            <div class="chat-header">
+                <div class="chat-title">
+                    <div class="agent-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                        <span class="agent-active-badge"></span>
+                    </div>
+                    <div>
+                        <h3>Kuchips Coordinator</h3>
+                        <p id="sub-agent-badge"><span class="badge badge-coordinator">Routing Intent</span></p>
+                    </div>
+                </div>
+                <button class="btn-icon" id="clear-chat-btn" title="Reset Session">
+                    <i class="fa-solid fa-trash-can"></i>
+                </button>
+            </div>
+            <!-- Message logs container -->
+            <div class="chat-messages" id="chat-messages-container">
+                <div class="message bot-message">
+                    Hello! I am the Kuchips AI Coordinator. How can I assist you with your work-from-home accessories today? (e.g. requesting a new keyboard, checking inventory status, or troubleshooting a flickering monitor)
+                </div>
+            </div>
+            <!-- Typing / thinking state -->
+            <div class="typing-indicator" id="typing-indicator" style="display: none;">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+            <!-- Input area -->
+            <div class="chat-input-area">
+                <textarea id="chat-input" placeholder="Type your request or describe your device issue..." rows="1"></textarea>
+                <button class="btn btn-primary" id="chat-send-btn">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script file -->
+    <script src="/static/script.js"></script>
+</body>
+</html>
